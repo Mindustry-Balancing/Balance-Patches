@@ -11,4 +11,4 @@ If you do not assign a category inside your balance patch, the automated branch 
 
 Eg: `patches/silicon/sili.json` -> `category: silicon`
 
-Nobody may commit to the [![automated](https://img.shields.io/badge/automated-8250df?logo=githubactions&logoColor=white)](https://github.com/Mindustry-Balancing/Balance-Patches/tree/automated) branch. It is automated by github actions, and automatically zips the patches directory to be downloaded by all players.
+Nobody can commit to the [![automated](https://img.shields.io/badge/automated-8250df?logo=githubactions&logoColor=white)](https://github.com/Mindustry-Balancing/Balance-Patches/tree/automated) branch. It is automated by github actions, and automatically zips the patches directory to be downloaded by all players. The branch is locked to everybody except github actions, and commits to it will be reverted if it does not come from Github Actions.
