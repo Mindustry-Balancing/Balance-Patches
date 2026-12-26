@@ -3,7 +3,7 @@ name: Build patch zip
 on:
   push:
     branches: [main]
-    paths: ["patches/**", ".github/workflows/build.yml"]
+    paths: ["patches/**"]
   workflow_dispatch:
 
 permissions:
@@ -15,6 +15,8 @@ concurrency:
 
 jobs:
   build:
+    # not in forks
+    if: github.repository == 'Mindustry-Balancing/Balance-Patches'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
