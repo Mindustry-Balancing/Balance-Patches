@@ -39,8 +39,11 @@ public class CheckPatches{
         }
 
         int failed = 0;
+        Set<String> names = new HashSet<>();
         for(Path file : files){
             check(new String(Files.readAllBytes(file), "UTF-8"));
+            //the zip has no folders
+            if(!names.add(file.getFileName().toString())) error(1, "Another patch is already called '" + file.getFileName() + "'.");
             if(errors.isEmpty()) System.out.println("Passed: " + file);
             else failed++;
 
