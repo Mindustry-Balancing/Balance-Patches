@@ -19,21 +19,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: actions/checkout@v7
+        with:
+          ref: automated
+          path: out
+
       - name: Zip patches
         run: |
-          mkdir -p out patches
-          7z a -tzip -mx=7 -mcu=on out/patches.zip patches
+          mkdir -p patches
+          7z a -tzip -mx=7 -mcu=on patches.zip patches
 
-      # the branch is replaced every time, so old zips don't pile up in the history
+      # the zip is the only file in each commit
       - name: Push to the automated branch
         run: |
+          mv patches.zip out
           cd out
-          git init -q -b automated
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git read-tree --empty
           git add patches.zip
           git commit -q -m "Build from ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" automated
+          git push
 
       # the backup download host keeps files for 12 hours otherwise
       - name: Refresh jsDelivr
