@@ -28,8 +28,10 @@ jobs:
 
       - name: Zip patches
         run: |
-          mkdir -p patches
-          7z a -tzip -mx=7 -mcu=on patches.zip patches
+          mkdir -p flat
+          java .github/CheckPatches.java patches flat
+          cd flat
+          7z a -tzip -mx=7 -mcu=on ../patches.zip .
 
       # the zip is the only file in each commit
       - name: Push to the automated branch

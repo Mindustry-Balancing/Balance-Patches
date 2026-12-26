@@ -3,7 +3,7 @@ import java.nio.file.*;
 import java.util.*;
 import java.util.stream.*;
 
-/** Checks everything about a patch that can be known without the game. */
+/** Checks everything about a patch that can be known without the game. If an output folder is given, all patches are copied there without folders. */
 public class CheckPatches{
     static final Set<String> contentTypes = Set.of("item", "block", "bullet", "liquid", "status", "unit", "weather", "sector", "planet", "team", "unitcommand", "unitstance");
     //the game doesn't let patches edit these
@@ -40,7 +40,7 @@ public class CheckPatches{
 
         int failed = 0;
         for(Path file : files){
-            check(new String(Files.readAllBytes(file), "UTF-8"));
+            check(read(file));
             if(errors.isEmpty()) System.out.println("Passed: " + file);
             else failed++;
 
@@ -52,6 +52,38 @@ public class CheckPatches{
 
         System.out.println(files.size() - failed + "/" + files.size() + " patches passed.");
         if(failed > 0) System.exit(1);
+        if(args.length > 1) export(folder, files, Path.of(args[1]));
+    }
+
+    static String read(Path file) throws IOException{
+        return new String(Files.readAllBytes(file), "UTF-8");
+    }
+
+    static void export(Path folder, List<Path> files, Path output) throws IOException{
+        Files.createDirectories(output);
+        for(Path file : files){
+            String patch = read(file), name = file.getFileName().toString();
+            //patches/silicon/edit.json -> silicon
+            Path path = folder.relativize(file);
+            if(path.getNameCount() > 1) patch = addCategory(patch, path.getName(0).toString());
+
+            //duo.json, duo1.json, duo2.json
+            int dot = name.lastIndexOf('.');
+            Path result = output.resolve(name);
+            for(int i = 1; Files.exists(result); i++) result = output.resolve(name.substring(0, dot) + i + name.substring(dot));
+            Files.write(result, patch.getBytes("UTF-8"));
+        }
+    }
+
+    /** Does nothing if the patch already has a category. */
+    static String addCategory(String patch, String category){
+        for(Field field : (JsonObject)new Parser(patch).parse()){
+            if(field.name.equals("category")) return patch;
+        }
+
+        String line = "category: \"" + category + "\"";
+        int start = new Parser(patch).objectStart();
+        return start == 0 ? line + "\n" + patch : patch.substring(0, start) + "\n    " + line + patch.substring(start);
     }
 
     static void check(String patch){
@@ -138,6 +170,13 @@ public class CheckPatches{
             line = 1;
             captureBuffer = null;
             escaped = false;
+        }
+
+        /** @return the index after the first brace, or 0 if the root object has no braces. */
+        int objectStart(){
+            read();
+            skipWhiteSpace();
+            return current == '{' ? index : 0;
         }
 
         Object parse(){
