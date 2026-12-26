@@ -3,11 +3,12 @@ name: Build patch zip
 on:
   push:
     branches: [main]
-    paths: ["patches/**"]
+    paths: ["patches/**", ".github/workflows/protect.yml"]
+  # also started by protect.yml
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build
@@ -25,6 +26,8 @@ jobs:
         with:
           ref: automated
           path: out
+          # the branch is locked, only this key can push to it
+          ssh-key: ${{ secrets.AUTOMATED_KEY }}
 
       - name: Zip patches
         run: |
@@ -33,16 +36,19 @@ jobs:
           cd flat
           7z a -tzip -mx=7 -mcu=on ../patches.zip .
 
-      # the zip is the only file in each commit
+      # each commit only has the zip and protect.yml, everything else is removed
       - name: Push to the automated branch
         run: |
           mv patches.zip out
+          mkdir -p out/.github/workflows
+          cp .github/workflows/protect.yml out/.github/workflows
           cd out
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git read-tree --empty
-          git add patches.zip
-          git commit -q -m "Build from ${GITHUB_SHA::7}"
+          git add patches.zip .github/workflows/protect.yml
+          # without [skip ci], this would start protect.yml
+          git commit -q -m "Build from ${GITHUB_SHA::7} [skip ci]"
           git push
 
       # the backup download host keeps files for 12 hours otherwise

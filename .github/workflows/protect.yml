@@ -1,0 +1,21 @@
+name: Protect the automated branch
+
+# build.yml copies this file to the automated branch, because pushes only run the workflows of their own branch
+# the branch is locked, so this only matters if the lock is ever turned off
+on:
+  push:
+    branches: [automated]
+
+permissions:
+  actions: write
+
+jobs:
+  revert:
+    # not in forks
+    if: github.repository == 'Mindustry-Balancing/Balance-Patches'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Replace the commit with a new build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run build.yml --repo ${{ github.repository }} --ref main
