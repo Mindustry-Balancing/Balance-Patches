@@ -1,0 +1,47 @@
+name: Build patch zip
+
+on:
+  push:
+    branches: [main]
+    paths: ["patches/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          ref: automated
+          path: out
+
+      - name: Zip patches
+        run: |
+          mkdir -p patches
+          7z a -tzip -mx=7 -mcu=on patches.zip patches
+
+      # the zip is the only file in each commit
+      - name: Push to the automated branch
+        run: |
+          mv patches.zip out
+          cd out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git read-tree --empty
+          git add patches.zip
+          git commit -q -m "Build from ${GITHUB_SHA::7}"
+          git push
+
+      # the backup download host keeps files for 12 hours otherwise
+      - name: Refresh jsDelivr
+        continue-on-error: true
+        run: curl -sSf "https://purge.jsdelivr.net/gh/${{ github.repository }}@automated/patches.zip"
