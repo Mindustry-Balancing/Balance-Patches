@@ -28,8 +28,8 @@ jobs:
 
       - name: Zip patches
         run: |
-          mkdir -p patches flat
-          find patches -type f -regex '.*\.\(json\|hjson\|json5\)' -exec cp -t flat {} +
+          mkdir -p flat
+          java .github/CheckPatches.java patches flat
           cd flat
           7z a -tzip -mx=7 -mcu=on ../patches.zip .
 
