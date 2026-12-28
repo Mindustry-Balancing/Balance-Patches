@@ -104,7 +104,7 @@ public class CheckPatches{
     static void checkField(Field field){
         Object value = field.value;
         switch(field.name){
-            case "name", "description", "author", "category", "info" -> {
+            case "name", "description", "author", "category" -> {
                 if(value != null && !(value instanceof String) && !(value instanceof Number)) error(field.line, "'" + field.name + "' must be text.");
             }
             case "priority" -> {
